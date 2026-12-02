@@ -1,47 +1,78 @@
 
 <!DOCTYPE html>
-<html>
-  <head>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#090b16">
 <title>ANIMORA AI Studio</title>
+
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;padding:20px;
-  background:#090b16;color:white;
-  font-family:Arial,sans-serif
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #090b16;
+  color: white;
+  font-family: Arial, sans-serif;
 }
-h1{text-align:center;color:#b69cff;letter-spacing:5px}
-p{color:#bbb}
-.card{
-  background:#191b2e;
-  padding:18px;margin:18px 0;
-  border-radius:16px
+
+h1 {
+  text-align: center;
+  color: #b69cff;
+  letter-spacing: 5px;
 }
-label{display:block;margin:15px 0 8px;color:#c4b5fd}
-textarea,select,input{
-  width:100%;padding:13px;
-  border-radius:9px;
-  background:#292b40;color:white;
-  border:1px solid #555
+
+p { color: #bbb; }
+
+.card {
+  background: #191b2e;
+  padding: 18px;
+  margin: 18px 0;
+  border-radius: 16px;
 }
-textarea{height:110px}
-button{
-  width:100%;padding:14px;
-  margin-top:12px;border:0;
-  border-radius:10px;
-  background:#7950db;color:white;
-  font-size:16px;font-weight:bold
+
+label {
+  display: block;
+  margin: 15px 0 8px;
+  color: #c4b5fd;
 }
-img,video{
-  width:100%;margin-top:12px;
-  border-radius:12px
+
+textarea, select, input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  background: #292b40;
+  color: white;
+  border: 1px solid #555;
 }
-#status{color:#b69cff}
+
+textarea { height: 110px; }
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #7950db;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+img, video {
+  width: 100%;
+  margin-top: 12px;
+  border-radius: 12px;
+}
+
+#status { color: #b69cff; }
 </style>
 </head>
+
 <body>
 
 <h1>ANIMORA</h1>
@@ -83,22 +114,23 @@ img,video{
 <option>Cinematic Camera</option>
 </select>
 
+<button onclick="generateVideo()">🎬 Generate Video</button>
 <button onclick="saveProject()">Save Project</button>
 <button onclick="loadProject()">Load Saved Project</button>
 
 <p id="status">Ready to create.</p>
 </div>
 
-  
 <div class="card">
-  <h2>🎬 ANIMORA Video Gallery</h2>
-  <p>Your personal movie collection</p>
+<h2>🎬 ANIMORA Video Gallery</h2>
+<p>Your personal movie collection</p>
 
-  <label>Upload your videos</label>
-  <input type="file" id="videoFile" accept="video/*" multiple>
+<label>Upload your videos</label>
+<input type="file" id="videoFile" accept="video/*" multiple>
 
-  <div id="videoGallery"></div>
+<div id="videoGallery"></div>
 </div>
+
 <script>
 const image = document.getElementById("image");
 const preview = document.getElementById("imagePreview");
@@ -106,30 +138,48 @@ const status = document.getElementById("status");
 
 let imageData = "";
 
-image.addEventListener("change", function(){
+image.addEventListener("change", function() {
   const file = this.files[0];
-  if(!file) return;
+  if (!file) return;
 
   const reader = new FileReader();
-  reader.onload = function(){
+
+  reader.onload = function() {
     imageData = reader.result;
     preview.src = imageData;
     preview.hidden = false;
     status.textContent = "Image uploaded successfully!";
   };
+
   reader.readAsDataURL(file);
 });
 
 document.getElementById("videoFile")
-.addEventListener("change", function(){
-  const file = this.files[0];
-  if(!file) return;
-  const video = document.getElementById("videoPreview");
-  video.src = URL.createObjectURL(file);
-  video.hidden = false;
+.addEventListener("change", function() {
+  const files = Array.from(this.files);
+  const gallery = document.getElementById("videoGallery");
+
+  files.forEach(function(file) {
+    const video = document.createElement("video");
+    video.controls = true;
+    video.src = URL.createObjectURL(file);
+    gallery.appendChild(video);
+  });
 });
 
-function saveProject(){
+function generateVideo() {
+  const prompt = document.getElementById("prompt").value.trim();
+
+  if (!prompt) {
+    status.textContent = "Please enter a video description first.";
+    return;
+  }
+
+  status.textContent =
+    "Your prompt is ready. AI video generation is not connected yet.";
+}
+
+function saveProject() {
   const project = {
     prompt: document.getElementById("prompt").value,
     style: document.getElementById("style").value,
@@ -138,27 +188,28 @@ function saveProject(){
     image: imageData
   };
 
-  try{
-    localStorage.setItem("animoraProject",JSON.stringify(project));
+  try {
+    localStorage.setItem("animoraProject", JSON.stringify(project));
     status.textContent = "Project saved on this browser!";
-  }catch(error){
+  } catch(error) {
     status.textContent = "Storage full. Try a smaller image.";
   }
 }
 
-function loadProject(){
+function loadProject() {
   const saved = localStorage.getItem("animoraProject");
-  if(!saved){
+
+  if (!saved) {
     status.textContent = "No saved project found.";
     return;
   }
 
   const project = JSON.parse(saved);
 
-  document.getElementById("prompt").value = project.prompt;
-  document.getElementById("style").value = project.style;
-  document.getElementById("movement").value = project.movement;
-  document.getElementById("camera").value = project.camera;
+  document.getElementById("prompt").value = project.prompt || "";
+  document.getElementById("style").value = project.style || "Anime";
+  document.getElementById("movement").value = project.movement || "Walking";
+  document.getElementById("camera").value = project.camera || "Camera Follow";
 
   imageData = project.image || "";
   preview.src = imageData;
@@ -169,4 +220,5 @@ function loadProject(){
 </script>
 
 </body>
-</html>
+  </html>
+  
