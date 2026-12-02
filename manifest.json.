@@ -1,0 +1,9 @@
+{
+  "name": "ANIMORA AI Studio",
+  "short_name": "ANIMORA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b16",
+  "theme_color": "#090b16"
+}
