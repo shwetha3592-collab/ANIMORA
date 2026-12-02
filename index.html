@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#090b16">
+<title>ANIMORA AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  background:#090b16;color:white;
+  font-family:Arial,sans-serif
+}
+h1{text-align:center;color:#b69cff;letter-spacing:5px}
+p{color:#bbb}
+.card{
+  background:#191b2e;
+  padding:18px;margin:18px 0;
+  border-radius:16px
+}
+label{display:block;margin:15px 0 8px;color:#c4b5fd}
+textarea,select,input{
+  width:100%;padding:13px;
+  border-radius:9px;
+  background:#292b40;color:white;
+  border:1px solid #555
+}
+textarea{height:110px}
+button{
+  width:100%;padding:14px;
+  margin-top:12px;border:0;
+  border-radius:10px;
+  background:#7950db;color:white;
+  font-size:16px;font-weight:bold
+}
+img,video{
+  width:100%;margin-top:12px;
+  border-radius:12px
+}
+#status{color:#b69cff}
+</style>
+</head>
+<body>
+
+<h1>ANIMORA</h1>
+<p style="text-align:center">YOUR AI MOVIE STUDIO</p>
+
+<div class="card">
+<h2>Create your video</h2>
+
+<label>Video description</label>
+<textarea id="prompt" placeholder="Describe your story..."></textarea>
+
+<label>Upload character image</label>
+<input type="file" id="image" accept="image/*">
+<img id="imagePreview" hidden>
+
+<label>Video style</label>
+<select id="style">
+<option>Anime</option>
+<option>Realistic</option>
+<option>3D Cinematic</option>
+</select>
+
+<label>Character action</label>
+<select id="movement">
+<option>Walking</option>
+<option>Running</option>
+<option>Fighting</option>
+<option>Jumping</option>
+<option>Flying</option>
+<option>Slow Motion</option>
+</select>
+
+<label>Camera movement</label>
+<select id="camera">
+<option>Camera Follow</option>
+<option>Zoom In</option>
+<option>Zoom Out</option>
+<option>360 Degree</option>
+<option>Cinematic Camera</option>
+</select>
+
+<button onclick="saveProject()">Save Project</button>
+<button onclick="loadProject()">Load Saved Project</button>
+
+<p id="status">Ready to create.</p>
+</div>
+
+  
+<div class="card">
+  <h2>🎬 ANIMORA Video Gallery</h2>
+  <p>Your personal movie collection</p>
+
+  <label>Upload your videos</label>
+  <input type="file" id="videoFile" accept="video/*" multiple>
+
+  <div id="videoGallery"></div>
+</div>
+<script>
+const image = document.getElementById("image");
+const preview = document.getElementById("imagePreview");
+const status = document.getElementById("status");
+
+let imageData = "";
+
+image.addEventListener("change", function(){
+  const file = this.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(){
+    imageData = reader.result;
+    preview.src = imageData;
+    preview.hidden = false;
+    status.textContent = "Image uploaded successfully!";
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("videoFile")
+.addEventListener("change", function(){
+  const file = this.files[0];
+  if(!file) return;
+  const video = document.getElementById("videoPreview");
+  video.src = URL.createObjectURL(file);
+  video.hidden = false;
+});
+
+function saveProject(){
+  const project = {
+    prompt: document.getElementById("prompt").value,
+    style: document.getElementById("style").value,
+    movement: document.getElementById("movement").value,
+    camera: document.getElementById("camera").value,
+    image: imageData
+  };
+
+  try{
+    localStorage.setItem("animoraProject",JSON.stringify(project));
+    status.textContent = "Project saved on this browser!";
+  }catch(error){
+    status.textContent = "Storage full. Try a smaller image.";
+  }
+}
+
+function loadProject(){
+  const saved = localStorage.getItem("animoraProject");
+  if(!saved){
+    status.textContent = "No saved project found.";
+    return;
+  }
+
+  const project = JSON.parse(saved);
+
+  document.getElementById("prompt").value = project.prompt;
+  document.getElementById("style").value = project.style;
+  document.getElementById("movement").value = project.movement;
+  document.getElementById("camera").value = project.camera;
+
+  imageData = project.image || "";
+  preview.src = imageData;
+  preview.hidden = !imageData;
+
+  status.textContent = "Project loaded successfully!";
+}
+</script>
+
+</body>
+</html>
